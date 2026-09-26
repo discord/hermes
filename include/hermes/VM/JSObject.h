@@ -801,6 +801,18 @@ class JSObject : public GCCell {
   static OptValue<SmallHermesValue>
   tryGetNamedNoAlloc(JSObject *self, PointerBase &base, SymbolID name);
 
+  /// Fast path for object spread (`{...source}` into a fresh `{}`): if
+  /// \p target is an empty, extensible plain object and \p source is a plain
+  /// object whose own properties are all enumerable, writable, configurable,
+  /// string-keyed data properties (non-dictionary, non-typed class, no
+  /// accessors, no index-like names) with the same prototype, make \p target
+  /// share \p source's hidden class and copy the slot values in bulk.
+  /// Observably identical to CopyDataProperties. \return true if done.
+  static CallResult<bool> tryCloneDataPropertiesForSpread(
+      Handle<JSObject> target,
+      Handle<JSObject> source,
+      Runtime &runtime);
+
   /// Parameter to getOwnComputedPrimitiveDescriptor
   enum class IgnoreProxy { No, Yes };
 
